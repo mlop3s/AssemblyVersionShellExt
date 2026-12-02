@@ -1,0 +1,56 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: Product version (major.minor.patch)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    env:
+      VERSION: ${{ inputs.version || format('0.1.{0}', github.run_number) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Build (Release|x64)
+        run: msbuild AssemblyVersionShellExt.sln /p:Configuration=Release /p:Platform=x64 /p:Version=$env:VERSION /m /nologo /v:m
+
+      - name: Unit tests
+        run: .\bin\x64\Release\ClrMetadataReaderTests.exe
+
+      - name: Compare with System.Reflection on the runner's assemblies
+        shell: pwsh
+        run: .\scripts\compare.ps1 -Path C:\Windows\Microsoft.NET, "C:\Program Files\dotnet\shared" -Recurse
+
+      - name: Handler smoke test (in-process, no registration)
+        shell: pwsh
+        run: |
+          $out = & .\bin\x64\Release\ClrMetadataReaderTests.exe --handler "$PWD\bin\x64\Release\AssemblyVersionShellExt.dll" C:\Windows\Microsoft.NET\Framework64\v4.0.30319\System.dll
+          $out
+          if (-not ($out -match 'System.FileVersion')) { throw 'wrapped shell32 properties missing' }
+          if (-not ($out -match '= 4\.0\.0\.0$')) { throw 'assembly version missing' }
+
+      - name: Build installer (MSI)
+        run: dotnet build installer -c Release -p:Version=$env:VERSION
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AssemblyVersionShellExt-${{ env.VERSION }}
+          path: |
+            installer/bin/Release/*.msi
+            bin/x64/Release/AssemblyVersionShellExt.dll
+            bin/x64/Release/AssemblyVersion.propdesc
+          if-no-files-found: error

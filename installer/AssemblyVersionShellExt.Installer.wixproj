@@ -1,0 +1,12 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!-- Build the native solution first (Release|x64), then: dotnet build installer -p:Version=x.y.z -->
+  <PropertyGroup>
+    <Version Condition="'$(Version)'==''">0.1.0</Version>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <OutputName>AssemblyVersionShellExt-$(Version)-x64</OutputName>
+    <BinDir>$(MSBuildThisFileDirectory)..\bin\x64\Release\</BinDir>
+    <DefineConstants>Version=$(Version);BinDir=$(BinDir)</DefineConstants>
+    <!-- ICE validation needs a local MSI service with admin rights; CI runs it, dev boxes may skip. -->
+    <SuppressValidation Condition="'$(SuppressValidation)'==''">false</SuppressValidation>
+  </PropertyGroup>
+</Project>

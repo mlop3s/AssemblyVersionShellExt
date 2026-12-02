@@ -1,0 +1,50 @@
+name: release
+
+# Push a tag like v1.2.3 to build, test and publish the MSI as a GitHub release.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - id: v
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag $GITHUB_REF_NAME is not vMAJOR.MINOR.PATCH" >&2; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  release:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: AssemblyVersionShellExt-${{ needs.version.outputs.version }}
+          path: artifact
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          msi=$(find artifact -name '*.msi' | head -n 1)
+          gh release create "$GITHUB_REF_NAME" "$msi" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "AssemblyVersionShellExt ${{ needs.version.outputs.version }}" \
+            --generate-notes

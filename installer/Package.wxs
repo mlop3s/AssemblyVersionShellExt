@@ -1,0 +1,36 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- UpgradeCode must never change: it ties all versions together for major upgrades. -->
+  <Package Name="AssemblyVersionShellExt"
+           Manufacturer="mlop3s"
+           Version="$(var.Version)"
+           UpgradeCode="{874CE504-FAA5-4DB3-B6DD-4144D3FFF9E8}"
+           Scope="perMachine"
+           Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="AssemblyVersionShellExt" />
+    </StandardDirectory>
+
+    <!--
+      SelfReg calls DllRegisterServer / DllUnregisterServer. The DLL does more than static
+      registry entries (it chains in front of the existing .dll property handler and edits the
+      FullDetails list without losing other changes), so the logic stays in one place: the DLL.
+      SelfReg runs after InstallFiles, so the .propdesc next to the DLL already exists.
+    -->
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Bitness="always64">
+        <File Source="$(var.BinDir)AssemblyVersion.propdesc" />
+      </Component>
+      <Component Bitness="always64">
+        <File Source="$(var.BinDir)AssemblyVersionShellExt.dll" SelfRegCost="1" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="Main">
+      <ComponentGroupRef Id="ProductComponents" />
+    </Feature>
+  </Package>
+</Wix>

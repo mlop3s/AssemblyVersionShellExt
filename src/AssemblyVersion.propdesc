@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<schema xmlns="http://schemas.microsoft.com/windows/2006/propertydescription" schemaVersion="1.0">
+  <propertyDescriptionList publisher="mlop3s" product="AssemblyVersionShellExt">
+    <!-- Must match PKEY_AssemblyVersion in Guids.h -->
+    <propertyDescription name="AssemblyVersionShellExt.AssemblyVersion" formatID="{4207AE6F-9D83-4AB1-8832-54945EDA0343}" propID="2">
+      <searchInfo inInvertedIndex="false" isColumn="false" />
+      <typeInfo type="String" isInnate="true" isViewable="true" canGroupBy="true" canStackBy="true" multipleValues="false" />
+      <labelInfo label="Assembly version" />
+      <displayInfo displayType="String" defaultColumnWidth="16">
+        <stringFormat formatAs="General" />
+      </displayInfo>
+    </propertyDescription>
+  </propertyDescriptionList>
+</schema>
