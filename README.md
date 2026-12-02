@@ -103,7 +103,18 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-The MSI is not code-signed, so SmartScreen will warn on download.
+### Verifying a download
+
+Each release carries the MSI, a `.sha256` file and the hash in the release notes, plus a GitHub
+build provenance attestation (Sigstore-signed, links the MSI to the commit and workflow run that
+built it):
+
+```powershell
+(Get-FileHash .\AssemblyVersionShellExt-<version>-x64.msi -Algorithm SHA256).Hash   # compare with the release notes
+gh attestation verify .\AssemblyVersionShellExt-<version>-x64.msi --owner mlop3s
+```
+
+The MSI is not Authenticode-signed, so SmartScreen will warn on download.
 
 ## License
 
