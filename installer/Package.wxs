@@ -1,4 +1,5 @@
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <!-- UpgradeCode must never change: it ties all versions together for major upgrades. -->
   <Package Name="AssemblyVersionShellExt"
            Manufacturer="mlop3s"
@@ -9,6 +10,12 @@
 
     <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
     <MediaTemplate EmbedCab="yes" />
+
+    <!-- Wizard: welcome + license, progress, and a completion page with next steps. -->
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT"
+              Value="Open a new Explorer window, right-click a column header in Details view, choose More... and tick &quot;Assembly version&quot;. The value is also shown under Properties &gt; Details of a .NET DLL." />
 
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="AssemblyVersionShellExt" />

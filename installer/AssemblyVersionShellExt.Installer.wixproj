@@ -9,4 +9,7 @@
     <!-- ICE validation needs a local MSI service with admin rights; CI runs it, dev boxes may skip. -->
     <SuppressValidation Condition="'$(SuppressValidation)'==''">false</SuppressValidation>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+  </ItemGroup>
 </Project>
